@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f1b33 0%, #1a365d 100%);
+            color: #2d3748;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 35px;
+            margin: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #1a365d;
+            font-weight: 700;
+            font-size: 28px;
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a5568;
+            font-size: 16px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        input[type="text"], select, input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background-color: #f7fafc;
+        }
+        
+        input[type="text"]:focus, select:focus, input[type="number"]:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+            outline: none;
+            background-color: white;
+        }
+        
+        .file-upload {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .file-upload-input {
+            padding: 12px;
+            border: 2px dashed #3182ce;
+            border-radius: 6px;
+            text-align: center;
+            background-color: #edf2f7;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .file-upload-input:hover {
+            background-color: #e2e8f0;
+        }
+        
+        .file-upload-input i {
+            margin-right: 8px;
+            color: #3182ce;
+        }
+        
+        .file-name {
+            font-size: 14px;
+            margin-top: 5px;
+            color: #718096;
+            text-align: center;
+        }
+        
+        input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        button {
+            background: linear-gradient(to right, #2b6cb0, #3182ce);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(43, 108, 176, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(43, 108, 176, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .secondary-btn {
+            background: linear-gradient(to right, #4a5568, #718096);
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(113, 128, 150, 0.2);
+        }
+        
+        .secondary-btn:hover {
+            box-shadow: 0 6px 8px rgba(113, 128, 150, 0.3);
+        }
+        
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .question-card {
+            background-color: #f7fafc;
+            border-left: 4px solid #3182ce;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .loader-spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #3182ce;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            color: #c53030;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #fed7d7;
+            border-radius: 6px;
+            display: none;
+            border-left: 4px solid #c53030;
+        }
+        
+        .success {
+            color: #276749;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #c6f6d5;
+            border-radius: 6px;
+            display: none;
+            border-left: 4px solid #276749;
+        }
+        
+        .options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .option {
+            flex: 1;
+            padding: 10px;
+            background-color: #e6fffa;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .option.selected {
+            background-color: #3182ce;
+            color: white;
+        }
+        
+        .option.correct {
+            background-color: #38a169;
+            color: white;
+        }
+        
+        .option.incorrect {
+            background-color: #e53e3e;
+            color: white;
+        }
+        
+        .short-answer-input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        
+        .check-answer-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background-color: #38a169;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        
+        .check-answer-btn:hover {
+            background-color: #2f855a;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #718096;
+            font-size: 14px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .input-row .input-group {
+            flex: 1;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            .options {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .input-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-robot"></i> AI Question Generator</h1>
+        <p class="description">Enter a topic, specify the number of questions, and let AI generate relevant questions for you!</p>
+        
+        <div class="input-group">
+            <label for="topic">Topic or Subject</label>
+            <input type="text" id="topic" placeholder="e.g., Machine Learning, World War II, Python Programming">
+        </div>
+        
+        <div class="input-row">
+            <div class="input-group">
+                <label for="question-type">Question Type</label>
+                <select id="question-type">
+                    <option value="multiple">Multiple Choice</option>
+                    <option value="truefalse">True/False</option>
+                    <option value="short">Short Answer</option>
+                    <option value="essay">Essay Questions</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="difficulty">Difficulty Level</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="question-count">Number of Questions</label>
+                <input type="number" id="question-count" min="1" max="20" value="5">
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label>Upload File (Optional)</label>
+            <div class="file-upload">
+                <div class="file-upload-input">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Click to upload a file</span>
+                    <input type="file" id="file-upload" accept=".pdf,.txt,.docx">
+                </div>
+                <div class="file-name" id="file-name">No file selected</div>
+            </div>
+        </div>
+        
+        <button id="generate-btn">
+            <i class="fas fa-magic"></i> Generate Questions
+        </button>
+        
+        <div class="loader" id="loader">
+            <div class="loader-spinner"></div>
+            <p>Generating questions...</p>
+        </div>
+        
+        <div class="error" id="error">
+            <i class="fas fa-exclamation-circle"></i> <span id="error-message">Please enter a topic to generate questions.</span>
+        </div>
+        
+        <div class="success" id="success">
+            <i class="fas fa-check-circle"></i> Questions generated successfully!
+        </div>
+        
+        <div class="results" id="results">
+            <h2><i class="fas fa-list-alt"></i> Generated Questions</h2>
+            <div id="questions-container"></div>
+            
+            <div class="action-buttons">
+                <button id="export-btn" class="secondary-btn">
+                    <i class="fas fa-download"></i> Export Questions
+                </button>
+                <button id="new-questions-btn" class="secondary-btn">
+                    <i class="fas fa-sync"></i> Generate New Set
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>AI Question Generator v1.0 • Upload PDFs, text files, or Word documents</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateBtn = document.getElementById('generate-btn');
+            const topicInput = document.getElementById('topic');
+            const questionTypeSelect = document.getElementById('question-type');
+            const difficultySelect = document.getElementById('difficulty');
+            const questionCountInput = document.getElementById('question-count');
+            const fileUpload = document.getElementById('file-upload');
+            const fileName = document.getElementById('file-name');
+            const loader = document.getElementById('loader');
+            const error = document.getElementById('error');
+            const errorMessage = document.getElementById('error-message');
+            const success = document.getElementById('success');
+            const results = document.getElementById('results');
+            const questionsContainer = document.getElementById('questions-container');
+            const exportBtn = document.getElementById('export-btn');
+            const newQuestionsBtn = document.getElementById('new-questions-btn');
+            
+            let currentQuestions = [];
+            
+            // File upload handling
+            fileUpload.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    fileName.textContent = this.files[0].name;
+                } else {
+                    fileName.textContent = 'No file selected';
+                }
+            });
+            
+            generateBtn.addEventListener('click', generateQuestions);
+            exportBtn.addEventListener('click', exportQuestions);
+            newQuestionsBtn.addEventListener('click', generateQuestions);
+            
+            function generateQuestions() {
+                const topic = topicInput.value.trim();
+                const questionType = questionTypeSelect.value;
+                const difficulty = difficultySelect.value;
+                const questionCount = parseInt(questionCountInput.value);
+                const uploadedFile = fileUpload.files[0];
+                
+                // Validate input
+                if (!topic) {
+                    errorMessage.textContent = "Please enter a topic to generate questions.";
+                    error.style.display = 'block';
+                    success.style.display = 'none';
+                    results.style.display = 'none';
+                    return;
+                }
+                
+                if (questionCount < 1 || questionCount > 20) {
+                    errorMessage.textContent = "Please enter a number of questions between 1 and 20.";
+                    error.style.display = 'block';
+                    success.style.display = 'none';
+                    results.style.display = 'none';
+                    return;
+                }
+                
+                error.style.display = 'none';
+                loader.style.display = 'block';
+                results.style.display = 'none';
+                success.style.display = 'none';
+                
+                // Simulate API call with timeout
+                setTimeout(() => {
+                    currentQuestions = generateQuestionsLogic(topic, questionType, difficulty, questionCount, uploadedFile);
+                    displayQuestions(currentQuestions);
+                    
+                    loader.style.display = 'none';
+                    results.style.display = 'block';
+                    success.style.display = 'block';
+                }, 2000);
+            }
+            
+            function generateQuestionsLogic(topic, questionType, difficulty, questionCount, file) {
+                // This is a more sophisticated question generation logic
+                // In a real application, you would use an AI API or more sophisticated algorithms
+                
+                const questions = [];
+                
+                // Add file context if a file was uploaded
+                const fileContext = file ? ` based on the content of ${file.name}` : '';
+                
+                const questionTemplates = {
+                    multiple: [
+                        {
+                            question: `What is the primary purpose of ${topic}${fileContext}?`,
+                            options: [
+                                "To solve complex problems",
+                                "To automate repetitive tasks",
+                                "To enhance human capabilities",
+                                "To generate random outputs"
+                            ],
+                            correctAnswer: 2
+                        },
+                        {
+                            question: `Which of these is NOT a characteristic of ${topic}${fileContext}?`,
+                            options: [
+                                "Adaptability",
+                                "Complexity",
+                                "Predictability",
+                                "Scalability"
+                            ],
+                            correctAnswer: 2
+                        },
+                        {
+                            question: `Who is most associated with the development of ${topic}${fileContext}?`,
+                            options: [
+                                "Alan Turing",
+                                "John McCarthy",
+                                "Marvin Minsky",
+                                "Herbert Simon"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: `What year was ${topic} first introduced${fileContext}?`,
+                            options: [
+                                "1950",
+                                "1956",
+                                "1965",
+                                "1972"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: `Which technology is most closely related to ${topic}${fileContext}?`,
+                            options: [
+                                "Blockchain",
+                                "Machine Learning",
+                                "Quantum Computing",
+                                "Virtual Reality"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: `What is a key application of ${topic}${fileContext}?`,
+                            options: [
+                                "Weather forecasting",
+                                "Medical diagnosis",
+                                "Stock trading",
+                                "All of the above"
+                            ],
+                            correctAnswer: 3
+                        },
+                        {
+                            question: `Which programming language is commonly used in ${topic}${fileContext}?`,
+                            options: [
+                                "Java",
+                                "Python",
+                                "C++",
+                                "Ruby"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: `What distinguishes ${topic} from traditional programming${fileContext}?`,
+                            options: [
+                                "It requires more code",
+                                "It can learn from data",
+                                "It runs faster",
+                                "It uses less memory"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: `What is a major challenge in ${topic}${fileContext}?`,
+                            options: [
+                                "Data quality",
+                                "Algorithm complexity",
+                                "Hardware requirements",
+                                "All of the above"
+                            ],
+                            correctAnswer: 3
+                        },
+                        {
+                            question: `How does ${topic} impact job markets${fileContext}?`,
+                            options: [
+                                "Eliminates all jobs",
+                                "Creates new job opportunities",
+                                "Has no impact",
+                                "Only affects technical jobs"
+                            ],
+                            correctAnswer: 1
+                        }
+                    ],
+                    truefalse: [
+                        {
+                            question: `${topic} was developed in the 21st century${fileContext}.`,
+                            correctAnswer: false
+                        },
+                        {
+                            question: `${topic} requires advanced mathematics${fileContext}.`,
+                            correctAnswer: true
+                        },
+                        {
+                            question: `${topic} is primarily used in healthcare${fileContext}.`,
+                            correctAnswer: false
+                        },
+                        {
+                            question: `${topic} has been widely adopted across industries${fileContext}.`,
+                            correctAnswer: true
+                        },
+                        {
+                            question: `${topic} is considered obsolete by modern standards${fileContext}.`,
+                            correctAnswer: false
+                        },
+                        {
+                            question: `${topic} can operate without human intervention${fileContext}.`,
+                            correctAnswer: true
+                        },
+                        {
+                            question: `${topic} always produces accurate results${fileContext}.`,
+                            correctAnswer: false
+                        },
+                        {
+                            question: `${topic} is only accessible to large corporations${fileContext}.`,
+                            correctAnswer: false
+                        },
+                        {
+                            question: `${topic} will eventually surpass human intelligence${fileContext}.`,
+                            correctAnswer: false
+                        },
+                        {
+                            question: `${topic} requires massive amounts of data to function effectively${fileContext}.`,
+                            correctAnswer: true
+                        }
+                    ],
+                    short: [
+                        {
+                            question: `Explain ${topic} in your own words${fileContext}.`,
+                            sampleAnswer: `${topic} is a field of computer science that focuses on creating intelligent machines capable of performing tasks that typically require human intelligence.`
+                        },
+                        {
+                            question: `What are the main components of ${topic}${fileContext}?`,
+                            sampleAnswer: `The main components include problem-solving, learning, perception, and reasoning capabilities.`
+                        },
+                        {
+                            question: `Describe a practical application of ${topic}${fileContext}.`,
+                            sampleAnswer: `Practical applications include virtual assistants, recommendation systems, autonomous vehicles, and medical diagnosis.`
+                        },
+                        {
+                            question: `What problems does ${topic} solve${fileContext}?`,
+                            sampleAnswer: `${topic} helps solve complex problems in areas like data analysis, pattern recognition, decision making, and automation.`
+                        },
+                        {
+                            question: `How has ${topic} evolved over time${fileContext}?`,
+                            sampleAnswer: `${topic} has evolved from simple rule-based systems to complex neural networks capable of learning from data.`
+                        },
+                        {
+                            question: `What are the limitations of ${topic}${fileContext}?`,
+                            sampleAnswer: `Limitations include data dependency, lack of common sense, potential bias, and high computational requirements.`
+                        },
+                        {
+                            question: `How does ${topic} differ from human intelligence${fileContext}?`,
+                            sampleAnswer: `${topic} excels at specific tasks but lacks general intelligence, creativity, and emotional understanding that humans possess.`
+                        },
+                        {
+                            question: `What ethical concerns are associated with ${topic}${fileContext}?`,
+                            sampleAnswer: `Ethical concerns include privacy issues, algorithmic bias, job displacement, and autonomous weapon systems.`
+                        },
+                        {
+                            question: `How can ${topic} benefit education${fileContext}?`,
+                            sampleAnswer: `${topic} can personalize learning, automate grading, provide tutoring, and identify learning gaps.`
+                        },
+                        {
+                            question: `What skills are needed to work in ${topic}${fileContext}?`,
+                            sampleAnswer: `Key skills include programming, mathematics, statistics, domain knowledge, and critical thinking.`
+                        }
+                    ],
+                    essay: [
+                        {
+                            question: `Discuss the historical significance of ${topic} and its impact on modern society${fileContext}.`,
+                            sampleAnswer: `${topic} has revolutionized various industries by automating tasks, improving decision-making, and creating new possibilities for human-machine interaction. Its development has transformed how we approach problem-solving and has raised important questions about the future of work and ethics in technology.`
+                        },
+                        {
+                            question: `Analyze the advantages and disadvantages of ${topic} in contemporary applications${fileContext}.`,
+                            sampleAnswer: `Advantages of ${topic} include increased efficiency, accuracy in repetitive tasks, ability to process large datasets, and 24/7 availability. Disadvantages may include job displacement in certain sectors, high implementation costs, potential for bias in algorithms, and security vulnerabilities.`
+                        },
+                        {
+                            question: `Compare and contrast ${topic} with related technologies or concepts${fileContext}.`,
+                            sampleAnswer: `${topic} differs from traditional programming in its ability to learn and adapt rather than following explicit instructions. While machine learning focuses on pattern recognition from data, ${topic} encompasses broader capabilities including reasoning, problem-solving, and perception. Unlike human intelligence, ${topic} operates within defined parameters and lacks consciousness or emotional understanding.`
+                        },
+                        {
+                            question: `Evaluate the ethical considerations surrounding the use of ${topic}${fileContext}.`,
+                            sampleAnswer: `Ethical considerations in ${topic} include privacy concerns regarding data collection, algorithmic bias that may perpetuate discrimination, accountability for autonomous decisions, transparency in how systems reach conclusions, and the potential for misuse in surveillance or weapon systems. Developing ethical frameworks and regulations is crucial for responsible implementation.`
+                        },
+                        {
+                            question: `Predict the future developments of ${topic} and potential implications${fileContext}.`,
+                            sampleAnswer: `Future developments in ${topic} may include more advanced general AI, improved human-AI collaboration, enhanced natural language processing, and integration with emerging technologies like quantum computing. Potential implications include transformative changes in healthcare, education, and transportation, while also raising concerns about economic disruption and the need for new social policies.`
+                        },
+                        {
+                            question: `Examine the role of ${topic} in addressing global challenges${fileContext}.`,
+                            sampleAnswer: `${topic} can contribute to solving global challenges such as climate change through optimized energy systems, healthcare through improved diagnostics, and food security through precision agriculture. However, equitable access to these technologies and consideration of environmental impacts from computing resources remain important concerns.`
+                        },
+                        {
+                            question: `Discuss how ${topic} is transforming the business landscape${fileContext}.`,
+                            sampleAnswer: `${topic} is transforming business through automation of routine tasks, enhanced customer service via chatbots, improved decision-making through data analysis, and creation of new products and services. Companies are restructuring workflows and developing new business models to leverage these capabilities while addressing challenges in workforce adaptation and data management.`
+                        },
+                        {
+                            question: `Analyze the relationship between ${topic} and human creativity${fileContext}.`,
+                            sampleAnswer: `${topic} can augment human creativity by generating ideas, providing inspiration, and handling technical aspects of creative work. However, it lacks genuine understanding, emotional depth, and the cultural context that informs human creativity. The most promising applications involve collaboration between human creativity and AI capabilities rather than replacement.`
+                        },
+                        {
+                            question: `Evaluate the impact of ${topic} on education and learning${fileContext}.`,
+                            sampleAnswer: `${topic} impacts education through personalized learning paths, automated assessment, intelligent tutoring systems, and accessibility tools. It enables education to be more adaptive and inclusive but raises concerns about reduced human interaction, data privacy, and the need for educators to develop new skills. The technology works best when complementing rather than replacing teachers.`
+                        },
+                        {
+                            question: `Discuss the security implications of advancing ${topic} technologies${fileContext}.`,
+                            sampleAnswer: `Advancing ${topic} technologies create both security challenges and solutions. They can enhance cybersecurity through threat detection and response but also enable sophisticated attacks through automated vulnerability discovery and social engineering. Developing robust security frameworks, ethical guidelines, and international cooperation is essential to manage these dual-use capabilities responsibly.`
+                        }
+                    ]
+                };
+                
+                const selectedTemplates = questionTemplates[questionType] || questionTemplates.multiple;
+                
+                // Shuffle the questions to get a random selection
+                const shuffledTemplates = [...selectedTemplates].sort(() => 0.5 - Math.random());
+                
+                // Select the requested number of questions
+                for (let i = 0; i < questionCount && i < shuffledTemplates.length; i++) {
+                    questions.push(shuffledTemplates[i]);
+                }
+                
+                return questions;
+            }
+            
+            function displayQuestions(questions) {
+                questionsContainer.innerHTML = '';
+                
+                questions.forEach((questionData, index) => {
+                    const questionElement = document.createElement('div');
+                    questionElement.className = 'question-card';
+                    questionElement.innerHTML = `<strong>Q${index + 1}:</strong> ${questionData.question}`;
+                    
+                    // For multiple choice questions, add options
+                    const questionType = document.getElementById('question-type').value;
+                    if (questionType === 'multiple') {
+                        const optionsContainer = document.createElement('div');
+                        optionsContainer.className = 'options';
+                        
+                        questionData.options.forEach((option, optionIndex) => {
+                            const optionElement = document.createElement('div');
+                            optionElement.className = 'option';
+                            optionElement.textContent = `${String.fromCharCode(65 + optionIndex)}) ${option}`;
+                            optionElement.dataset.index = optionIndex;
+                            
+                            optionElement.addEventListener('click', function() {
+                                // Clear previous selections
+                                optionsContainer.querySelectorAll('.option').forEach(opt => {
+                                    opt.classList.remove('selected');
+                                });
+                                
+                                // Select this option
+                                this.classList.add('selected');
+                                
+                                // Check if correct
+                                if (parseInt(this.dataset.index) === questionData.correctAnswer) {
+                                    this.classList.add('correct');
+                                } else {
+                                    this.classList.add('incorrect');
+                                    // Show correct answer
+                                    optionsContainer.querySelectorAll('.option')[questionData.correctAnswer].classList.add('correct');
+                                }
+                            });
+                            
+                            optionsContainer.appendChild(optionElement);
+                        });
+                        
+                        questionElement.appendChild(optionsContainer);
+                    }
+                    
+                    // For true/false questions
+                    if (questionType === 'truefalse') {
+                        const optionsContainer = document.createElement('div');
+                        optionsContainer.className = 'options';
+                        
+                        const trueOption = document.createElement('div');
+                        trueOption.className = 'option';
+                        trueOption.textContent = 'True';
+                        trueOption.dataset.value = 'true';
+                        
+                        const falseOption = document.createElement('div');
+                        falseOption.className = 'option';
+                        falseOption.textContent = 'False';
+                        falseOption.dataset.value = 'false';
+                        
+                        [trueOption, falseOption].forEach(option => {
+                            option.addEventListener('click', function() {
+                                // Clear previous selections
+                                optionsContainer.querySelectorAll('.option').forEach(opt => {
+                                    opt.classList.remove('selected');
+                                });
+                                
+                                // Select this option
+                                this.classList.add('selected');
+                                
+                                // Check if correct
+                                const isCorrect = (this.dataset.value === 'true' && questionData.correctAnswer) || 
+                                                (this.dataset.value === 'false' && !questionData.correctAnswer);
+                                
+                                if (isCorrect) {
+                                    this.classList.add('correct');
+                                } else {
+                                    this.classList.add('incorrect');
+                                    // Show correct answer
+                                    const correctOption = questionData.correctAnswer ? trueOption : falseOption;
+                                    correctOption.classList.add('correct');
+                                }
+                            });
+                            
+                            optionsContainer.appendChild(option);
+                        });
+                        
+                        questionElement.appendChild(optionsContainer);
+                    }
+                    
+                    // For short answer questions
+                    if (questionType === 'short') {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'short-answer-input';
+                        input.placeholder = 'Type your answer here...';
+                        
+                        const checkBtn = document.createElement('button');
+                        checkBtn.className = 'check-answer-btn';
+                        checkBtn.textContent = 'Check Answer';
+                        
+                        const answerDisplay = document.createElement('div');
+                        answerDisplay.style.marginTop = '10px';
+                        answerDisplay.style.display = 'none';
+                        
+                        checkBtn.addEventListener('click', function() {
+                            answerDisplay.innerHTML = `<strong>Sample Answer:</strong> ${questionData.sampleAnswer}`;
+                            answerDisplay.style.display = 'block';
+                        });
+                        
+                        questionElement.appendChild(input);
+                        questionElement.appendChild(checkBtn);
+                        questionElement.appendChild(answerDisplay);
+                    }
+                    
+                    // For essay questions
+                    if (questionType === 'essay') {
+                        const textarea = document.createElement('textarea');
+                        textarea.className = 'short-answer-input';
+                        textarea.rows = 4;
+                        textarea.placeholder = 'Write your essay here...';
+                        
+                        const checkBtn = document.createElement('button');
+                        checkBtn.className = 'check-answer-btn';
+                        checkBtn.textContent = 'Show Sample Answer';
+                        
+                        const answerDisplay = document.createElement('div');
+                        answerDisplay.style.marginTop = '10px';
+                        answerDisplay.style.display = 'none';
+                        
+                        checkBtn.addEventListener('click', function() {
+                            answerDisplay.innerHTML = `<strong>Sample Answer:</strong> ${questionData.sampleAnswer}`;
+                            answerDisplay.style.display = 'block';
+                        });
+                        
+                        questionElement.appendChild(textarea);
+                        questionElement.appendChild(checkBtn);
+                        questionElement.appendChild(answerDisplay);
+                    }
+                    
+                    questionsContainer.appendChild(questionElement);
+                });
+            }
+            
+            function exportQuestions() {
+                const questionType = document.getElementById('question-type').value;
+                const topic = document.getElementById('topic').value.trim();
+                const difficulty = document.getElementById('difficulty').value;
+                const questionCount = parseInt(questionCountInput.value);
+                
+                let content = `AI Generated Questions\n`;
+                content += `Topic: ${topic}\n`;
+                content += `Question Type: ${questionType}\n`;
+                content += `Difficulty: ${difficulty}\n`;
+                content += `Number of Questions: ${questionCount}\n\n`;
+                
+                currentQuestions.forEach((question, index) => {
+                    content += `Q${index + 1}: ${question.question}\n`;
+                    
+                    if (questionType === 'multiple') {
+                        question.options.forEach((option, optionIndex) => {
+                            content += `  ${String.fromCharCode(65 + optionIndex)}) ${option}\n`;
+                        });
+                        content += `  Correct Answer: ${String.fromCharCode(65 + question.correctAnswer)}\n`;
+                    } else if (questionType === 'truefalse') {
+                        content += `  Correct Answer: ${question.correctAnswer ? 'True' : 'False'}\n`;
+                    } else if (questionType === 'short' || questionType === 'essay') {
+                        content += `  Sample Answer: ${question.sampleAnswer}\n`;
+                    }
+                    
+                    content += '\n';
+                });
+                
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${topic.replace(/\s+/g, '_')}_questions.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        });
+    </script>
+</body>
+</html>
